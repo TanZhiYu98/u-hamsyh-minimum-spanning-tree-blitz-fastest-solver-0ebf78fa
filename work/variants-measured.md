@@ -22,3 +22,24 @@ All candidates returned the exact expected result on the seven kit inputs and si
 | **HIDDEN8** | **1222.11** | **1606.29** | **1174.36** | **1216.77** | **1305.16** | **1145.95** | **1043.74** | **1240.12** | **1114.42** | **1182.35** |
 
 All twelve tiny cases were between 0.00 and 0.01 ms at table precision. The whole-file byte split stayed in place. Three maps gained 0.4%, inside noise. The indexed variant with union by size gained 3.9%. Linking by root index reduced the aggregate 14.6% from the checkpoint and won on all eight stand-ins against the original packed approach.
+
+## Follow-up trial
+
+`short_find` starts from the parent of each endpoint. `covered_rank` checks endpoint coverage before sorting. `decoded` decodes ASCII before splitting. `digits` accumulates decimal digits in a Python loop. `dense` uses the matrix and mapped relaxation, with index linking as its fallback. `dense_select` replaces the minimum selection with two list passes. `dense_relax` also replaces mapped relaxation with a list comprehension.
+
+| workload | rank_index | short_find | covered_rank | decoded | digits | dense | dense_select | dense_relax |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| p1-practice | 72.85 | 74.47 | 76.44 | 72.71 | 194.18 | 71.55 | 73.01 | 71.13 |
+| s1-sparse-max | 176.69 | 175.21 | 182.83 | 180.48 | 433.03 | 173.69 | 168.34 | 168.43 |
+| s2a-dense-k447 | 100.26 | 99.85 | 105.20 | 104.95 | 302.36 | 86.58 | 84.68 | 84.34 |
+| s2b-dense-core | 177.33 | 171.36 | 182.01 | 184.46 | 420.89 | 177.81 | 172.67 | 172.49 |
+| s3-ties-123 | 83.17 | 82.76 | 90.23 | 87.85 | 157.62 | 81.80 | 81.85 | 82.32 |
+| s4a-disc-two-halves | 170.79 | 166.89 | 179.76 | 184.05 | 326.84 | 167.83 | 166.93 | 176.95 |
+| s4b-disc-one-vertex | 170.52 | 175.28 | 56.99 | 183.06 | 413.58 | 172.64 | 175.53 | 176.36 |
+| s5a-chain-rising | 142.49 | 145.52 | 152.93 | 150.96 | 274.18 | 134.81 | 142.85 | 139.22 |
+| s5b-star | 153.56 | 154.76 | 155.94 | 161.28 | 408.95 | 151.60 | 161.18 | 153.23 |
+| s5c-zeros-giants | 114.59 | 117.99 | 124.07 | 123.49 | 307.99 | 118.05 | 120.15 | 119.79 |
+| s5d-loops-repeats | 127.77 | 125.77 | 130.82 | 127.11 | 298.90 | 120.45 | 123.36 | 126.12 |
+| **HIDDEN8** | **1063.16** | **1068.80** | **995.94** | **1122.74** | **2490.42** | **1033.76** | **1056.52** | **1058.33** |
+
+Endpoint coverage saved 6.3% across HIDDEN8 and 66.6% on the isolated-vertex workload, with a 3.59 ms cost on practice. Matrix Prim cleared the 15% gate against the paired packed checkpoint on the dense case (100.82 vs 122.12 ms in the first trial). The alternative Prim selector and relaxation improved its follow-up measurement by only 2–3%, so mapped relaxation and the original selector stayed. Text decoding, the byte digit loop, and the alternate path-halving loop lost on the aggregate. Binary array and struct parsing still requires decimal conversion, so neither supplied a viable text parser.

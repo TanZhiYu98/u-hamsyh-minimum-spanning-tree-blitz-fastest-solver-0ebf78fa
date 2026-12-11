@@ -89,6 +89,38 @@ class EntryTests(unittest.TestCase):
                     self.assertEqual(f'{solve(data)}\n'.encode(), output.read_bytes())
                     self.assertEqual(output.read_bytes(), prim)
 
+    def test_paths_agree(self):
+        from main import dense_prim, kruskal
+
+        cases = [
+            (b'4 5\n0 0 0\n0 1 4\n0 1 2\n2 3 1\n3 3 0\n', -1),
+            (b'4 6\n0 2 9\n0 2 3\n1 2 1\n3 3 0\n0 1 6\n2 3 0\n', 4),
+        ]
+        name = 's2a-dense-k447'
+        source = WORK / 'cases' / (name + '.in')
+        answer = WORK / 'answers' / (name + '.out')
+        cases.append((source.read_bytes(), int(answer.read_bytes())))
+        for data, expected in cases:
+            values = list(map(int, data.split()))
+            args = values[0], values[2::3], values[3::3], values[4::3]
+            with self.subTest(vertices=values[0], edges=values[1]):
+                self.assertEqual(dense_prim(*args), expected)
+                self.assertEqual(kruskal(*args), expected)
+
+    def test_long_descending_root_chain(self):
+        from main import kruskal
+
+        vertices = 50_000
+        starts = list(range(vertices - 2, 0, -1))
+        ends = [vertex + 1 for vertex in starts]
+        distances = list(range(len(starts)))
+        edge_count = len(distances)
+        starts.extend((vertices - 1, 0))
+        ends.extend((1, 1))
+        distances.extend((edge_count, edge_count + 1))
+        self.assertEqual(kruskal(vertices, starts, ends, distances),
+                         sum(range(edge_count)) + edge_count + 1)
+
 
 if __name__ == '__main__':
     unittest.main()

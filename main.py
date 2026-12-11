@@ -28,6 +28,33 @@ def kruskal(vertices, starts, ends, weights):
     return -1
 
 
+def dense_prim(vertices, starts, ends, weights):
+    missing = 1 << 62
+    rows = [[missing] * vertices for _ in range(vertices)]
+    for u, v, weight in zip(starts, ends, weights):
+        from_u = rows[u]
+        if u != v and weight < from_u[v]:
+            from_u[v] = weight
+            rows[v][u] = weight
+
+    pending = list(range(1, vertices))
+    best = rows[0][1:]
+    total = 0
+    while pending:
+        pick = min(range(len(best)), key=best.__getitem__)
+        connection = best[pick]
+        if connection == missing:
+            return -1
+        total += connection
+        next_row = rows[pending[pick]]
+        pending[pick] = pending[-1]
+        best[pick] = best[-1]
+        pending.pop()
+        best.pop()
+        best = list(map(min, best, map(next_row.__getitem__, pending)))
+    return total
+
+
 def solve(data):
     numbers = list(map(int, data.split()))
     vertices, edges = numbers[:2]
@@ -35,7 +62,15 @@ def solve(data):
         return 0
     if edges < vertices - 1:
         return -1
-    return kruskal(vertices, numbers[2::3], numbers[3::3], numbers[4::3])
+    starts, ends, weights = numbers[2::3], numbers[3::3], numbers[4::3]
+    if vertices <= 1500 and vertices * vertices <= 8 * edges:
+        return dense_prim(vertices, starts, ends, weights)
+
+    endpoints = set(starts)
+    endpoints.update(ends)
+    if len(endpoints) < vertices:
+        return -1
+    return kruskal(vertices, starts, ends, weights)
 
 
 def main():
