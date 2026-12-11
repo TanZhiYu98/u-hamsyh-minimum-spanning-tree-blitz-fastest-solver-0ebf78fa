@@ -15,3 +15,7 @@ against a ref run from the same session.)
 - Retrying with escalation and the Python 3.13 directory on PATH reached intake in the supported process driver. Commit `34d9183` was correctly rejected because the entry file did not exist yet.
 - Regenerated 16 byte-identical inputs, checked all input bounds, and compared Kruskal and independent Prim with all 23 stored answers. All agreed.
 
+## Early packed checkpoint
+
+Five rotated fresh-process samples per implementation and case, verified against the stored bytes. Null median was 17.97 ms wall and 17.82 ms CPU. Net CPU for line reference / fast tuple / packed was 109.72 / 90.92 / 83.28 ms on practice and 249.77 / 245.28 / 210.41 ms on maximum sparse. HIDDEN8 was 1728.78 / 1578.57 / 1287.74 ms. Packed passed the Task 1 bar on practice and maximum sparse, and matched all 23 stored answers. It missed the aggregate target and six same-session individual 70% limits. The test-first run failed as expected before `main.py` existed. All seven public cases then passed through the real `/input` and `/output` directories.
+
