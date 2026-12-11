@@ -75,7 +75,10 @@ def solve(data):
 
 def main():
     gc.disable()
-    incoming, outgoing = sys.argv[1:3] or ('/input', '/output')
+    incoming, outgoing = sys.argv[1:3] or (
+        os.environ.get('MAKEFUN_INPUT_DIR', '/input'),
+        os.environ.get('MAKEFUN_OUTPUT_DIR', '/output'),
+    )
     name = os.listdir(incoming)[0]
     with open(os.path.join(incoming, name), 'rb') as source:
         answer = solve(source.read())
