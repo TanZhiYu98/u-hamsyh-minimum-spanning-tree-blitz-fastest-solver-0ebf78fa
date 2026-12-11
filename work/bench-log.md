@@ -2,6 +2,24 @@
 
 Session anchor: `makefun anchor fb7806f7b80c715891e33e1a9104f3433e47fe35 round 34717847`
 
+## Fix pass for review finding F
+
+Compared baseline commit `252357ecbe09d71f381d5839bed9878e90945582` with `os._exit(0)` after `main()` returns. Both variants ran as fresh Python 3.13.18 `-B` processes in a clean environment with real `/input` and `/output` directories. Each round alternated the order within 21 pairs for each of the reviewer's eight hidden-size stand-ins. All 672 outputs matched the stored reference bytes.
+
+| Workload | Round 1 baseline | Round 1 candidate | Round 2 baseline | Round 2 candidate |
+|---|---:|---:|---:|---:|
+| h1-dense | 95.217 | 93.769 | 93.215 | 90.313 |
+| h2-ties | 108.195 | 104.773 | 106.843 | 105.814 |
+| h3-chain | 136.014 | 135.991 | 133.997 | 130.375 |
+| h4-star | 128.407 | 132.672 | 119.571 | 119.313 |
+| h5-disc-one | 66.349 | 63.854 | 64.762 | 62.116 |
+| h6-loops-repeats | 111.676 | 108.625 | 111.838 | 104.819 |
+| h7-zeros-giants | 112.452 | 110.492 | 106.880 | 103.525 |
+| h8-disc-two | 136.012 | 134.817 | 129.336 | 125.436 |
+| **Sum of per-case medians** | **894.322** | **884.993** | **866.442** | **841.711** |
+
+Times are raw user plus system CPU milliseconds from `wait4`, including startup. The candidate saved 9.329 ms (1.04%) in round 1 and 24.731 ms (2.85%) in round 2. The 95% paired bootstrap intervals for the aggregate change were [−23.850, +4.080] ms and [−32.770, −12.689] ms respectively. Kept the change because both round totals fell, 15 of 16 per-case comparisons improved, and every output matched.
+
 ## Task 0, 2026-12-11: reference bar (ref_kruskal.py, Python 3.13.18, run 1, medians of 5)
 
 BAR: p1-practice ≤ 104.2 ms CPU, s1-sparse-max ≤ 260.2 ms CPU, HIDDEN8 ≤ 848.9 ms CPU
