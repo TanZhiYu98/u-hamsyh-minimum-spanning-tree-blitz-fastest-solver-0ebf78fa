@@ -1,6 +1,5 @@
 """Compare fresh Python processes in rotating order on the same case."""
 
-import os
 import shutil
 import sys
 from pathlib import Path

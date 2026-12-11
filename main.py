@@ -4,34 +4,27 @@ import sys
 
 
 def kruskal(vertices, starts, ends, weights):
-    ordered = [(weight << 17) | edge for edge, weight in enumerate(weights)]
-    ordered.sort()
-    parent = list(range(vertices))
-    size = [1] * vertices
-    remaining = vertices - 1
-    total = 0
-    for key in ordered:
-        edge = key & 131071
-        left = starts[edge]
-        right = ends[edge]
-        while left != parent[left]:
-            rootward = parent[parent[left]]
-            parent[left] = rootward
-            left = rootward
-        while right != parent[right]:
-            rootward = parent[parent[right]]
-            parent[right] = rootward
-            right = rootward
-        if left == right:
+    order = sorted(range(len(weights)), key=weights.__getitem__)
+    representative = list(range(vertices))
+    joins_left = vertices - 1
+    tree_weight = 0
+    for edge in order:
+        u = starts[edge]
+        v = ends[edge]
+        while (previous := representative[u]) != u:
+            representative[u] = u = representative[previous]
+        while (previous := representative[v]) != v:
+            representative[v] = v = representative[previous]
+        if u == v:
             continue
-        if size[left] < size[right]:
-            left, right = right, left
-        parent[right] = left
-        size[left] += size[right]
-        total += key >> 17
-        remaining -= 1
-        if remaining == 0:
-            return total
+        if u > v:
+            representative[u] = v
+        else:
+            representative[v] = u
+        tree_weight += weights[edge]
+        joins_left -= 1
+        if joins_left == 0:
+            return tree_weight
     return -1
 
 
